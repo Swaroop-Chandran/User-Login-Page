@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Horizon • Modern Auth Portal</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 10% 20%, rgba(10, 20, 40, 0.96), rgba(2, 8, 20, 1));
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(79, 114, 229, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79, 114, 229, 0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    .auth-container {
+      width: 100%;
+      max-width: 490px;
+      background: rgba(15, 25, 45, 0.75);
+      backdrop-filter: blur(18px);
+      border-radius: 2.5rem;
+      padding: 2rem 1.8rem 2.2rem;
+      box-shadow: 0 30px 50px -20px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+  
+    .brand {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .brand h1 {
+      font-size: 2.1rem;
+      font-weight: 700;
+      background: linear-gradient(125deg, #E9F0FF, #9BB6FF);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .brand .tagline {
+      font-size: 0.8rem;
+      color: #8A9DC0;
+      margin-top: 0.4rem;
+      font-weight: 450;
+    }
+
+    h2 {
+      font-size: 1.7rem;
+      font-weight: 600;
+      text-align: center;
+      color: #F1F5F9;
+      margin-bottom: 1.6rem;
+      letter-spacing: -0.3px;
+    }
+
+    /* form groups */
+    .input-field {
+      margin-bottom: 1.4rem;
+      position: relative;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-bottom: 0.45rem;
+      color: #CBD5E1;
+      letter-spacing: 0.2px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      background: #0E1622;
+      border: 1.5px solid #2A3448;
+      border-radius: 1.2rem;
+      font-size: 0.95rem;
+      color: #F8FAFC;
+      outline: none;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      font-weight: 450;
+    }
+
+    input:focus {
+      border-color: #6C8BFF;
+      background: #0A111F;
+      box-shadow: 0 0 0 3px rgba(108, 139, 255, 0.2);
+    }
+
+    input::placeholder {
+      color: #4A5B7A;
+      font-weight: 400;
+    }
+
+    .error-msg {
+      color: #FF8A8A;
+      font-size: 0.7rem;
+      margin-top: 0.45rem;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-weight: 500;
+    }
+    .error-msg::before {
+      content: "⚠️";
+      font-size: 0.65rem;
+    }
+
+    .auth-btn {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      background: linear-gradient(100deg, #5F7AFF, #8B6CF0);
+      border: none;
+      border-radius: 1.5rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.18s, box-shadow 0.2s;
+      margin-top: 0.6rem;
+      box-shadow: 0 6px 14px rgba(79, 114, 229, 0.35);
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .auth-btn:hover:not(:disabled) {
+      background: linear-gradient(100deg, #6C88FF, #9B77F5);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 22px -8px rgba(95, 122, 255, 0.5);
+    }
+
+    .auth-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .auth-btn:disabled {
+      opacity: 0.7;
+      cursor: default;
+    }
+
+    .spinner-btn {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top: 2px solid white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .status-card {
+      margin-top: 1.2rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 1.2rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(4px);
+      animation: fadePopup 0.25s ease;
+    }
+
+    .status-success {
+      color: #B9F6CA;
+      border-left: 3px solid #2BD67B;
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .status-error {
+      color: #FFB4A2;
+      border-left: 3px solid #FF6B6B;
+      background: rgba(239, 68, 68, 0.09);
+    }
+
+    @keyframes fadePopup {
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* toggle link */
+    .toggle-area {
+      text-align: center;
+      margin-top: 1.8rem;
+      font-size: 0.85rem;
+      color: #94A3B8;
+    }
+    .toggle-link {
+      color: #B3CCFF;
+      cursor: pointer;
+      font-weight: 600;
+      margin-left: 0.3rem;
+      transition: all 0.2s;
+    }
+    .toggle-link:hover {
+      color: #DAE9FF;
+      text-decoration: underline;
+    }
+
+    .demo-hint {
+      text-align: center;
+      font-size: 0.7rem;
+      margin-top: 1.5rem;
+      color: #4F6085;
+      background: rgba(0,0,0,0.2);
+      width: fit-content;
+      margin-left: auto;
+      margin-right: auto;
+      padding: 0.35rem 1rem;
+      border-radius: 2rem;
+    }
+
+    @media (max-width: 500px) {
+      .auth-container {
+        padding: 1.6rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+      }
+    }
+
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="auth-container">
+  <div class="brand">
+    <h1>Access Your Account</h1>
+    <div class="tagline">secure · seamless · smart</div>
+  </div>
+
+  <h2 id="formTitle">Sign in</h2>
+
+  <div class="input-field">
+    <label class="input-label">Email</label>
+    <div class="input-wrapper">
+      <input type="email" id="emailInput" placeholder="name@domain.com" autocomplete="email">
+    </div>
+    <div class="error-msg" id="emailError"></div>
+  </div>
+
+  <div class="input-field">
+    <label class="input-label">Password</label>
+    <div class="input-wrapper">
+      <input type="password" id="passwordInput" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <div class="error-msg" id="passwordError"></div>
+  </div>
+
+  <button class="auth-btn" id="actionBtn">
+    <span id="btnText">Sign in</span>
+    <span id="btnSpinner" style="display: none;"></span>
+  </button>
+
+  <div id="statusContainer" style="min-height: 62px;"></div>
+
+  <div class="toggle-area">
+    <span id="toggleMessage">Don't have an account?</span>
+    <span class="toggle-link" id="toggleBtn">Create account →</span>
+  </div>
+  
+</div>
+
+<script>
+  const emailInput = document.getElementById('emailInput');
+  const passwordInput = document.getElementById('passwordInput');
+  const emailErrorDiv = document.getElementById('emailError');
+  const passwordErrorDiv = document.getElementById('passwordError');
+  const formTitle = document.getElementById('formTitle');
+  const actionBtn = document.getElementById('actionBtn');
+  const btnTextSpan = document.getElementById('btnText');
+  const btnSpinner = document.getElementById('btnSpinner');
+  const toggleBtnSpan = document.getElementById('toggleBtn');
+  const toggleMessageSpan = document.getElementById('toggleMessage');
+  const statusContainer = document.getElementById('statusContainer');
+
+  let isLoginMode = true;       
+  let loading = false;
+  let statusTimeout = null;
+
+  // Helper: show status message (auto-clear after 3s)
+  function setStatusMessage(message, type = 'success') {
+    if (statusTimeout) clearTimeout(statusTimeout);
+    statusContainer.innerHTML = '';
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `status-card ${type === 'success' ? 'status-success' : 'status-error'}`;
+    msgDiv.innerText = message;
+    statusContainer.appendChild(msgDiv);
+    statusTimeout = setTimeout(() => {
+      if (statusContainer.firstChild) {
+        statusContainer.innerHTML = '';
+      }
+    }, 3200);
+  }
+
+  function clearStatus() {
+    if (statusTimeout) clearTimeout(statusTimeout);
+    statusContainer.innerHTML = '';
+  }
+
+  // Clear inline errors & status
+  function clearAllErrorsAndStatus() {
+    emailErrorDiv.innerText = '';
+    passwordErrorDiv.innerText = '';
+    clearStatus();
+  }
+
+  function validateEmailField() {
+    const email = emailInput.value.trim();
+    if (email === '') {
+      emailErrorDiv.innerText = 'Email is required';
+      return false;
+    }
+    // strict but modern email regex
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(email)) {
+      emailErrorDiv.innerText = 'Enter a valid email (name@domain.com)';
+      return false;
+    }
+    emailErrorDiv.innerText = '';
+    return true;
+  }
+
+  function validatePasswordField() {
+    const pwd = passwordInput.value;
+    if (pwd === '') {
+      passwordErrorDiv.innerText = 'Password cannot be empty';
+      return false;
+    }
+    if (pwd.length < 8) {
+      passwordErrorDiv.innerText = 'Password must be at least 8 characters';
+      return false;
+    }
+    passwordErrorDiv.innerText = '';
+    return true;
+  }
+
+  emailInput.addEventListener('input', () => {
+    validateEmailField();
+    if (statusContainer.innerHTML !== '') clearStatus();
+  });
+  passwordInput.addEventListener('input', () => {
+    validatePasswordField();
+    if (statusContainer.innerHTML !== '') clearStatus();
+  });
+
+  function toggleFormMode() {
+    if (loading) return; 
+
+    isLoginMode = !isLoginMode;
+    // update texts
+    formTitle.innerText = isLoginMode ? 'Sign in' : 'Create account';
+    btnTextSpan.innerText = isLoginMode ? 'Sign in' : 'Create account';
+    toggleMessageSpan.innerText = isLoginMode ? "Don't have an account?" : "Already have an account?";
+    toggleBtnSpan.innerText = isLoginMode ? 'Create account →' : '← Back to sign in';
+    
+    // clear previous errors & status messages
+    emailErrorDiv.innerText = '';
+    passwordErrorDiv.innerText = '';
+    clearStatus();
+    
+    if (!isLoginMode) {
+    }
+    
+    validateEmailField();
+    validatePasswordField();
+  }
+
+  toggleBtnSpan.addEventListener('click', toggleFormMode);
+
+  function getUsers() {
+    const stored = localStorage.getItem('nexus_auth_users');
+    if (!stored) return [];
+    try {
+      return JSON.parse(stored);
+    } catch(e) {
+      return [];
+    }
+  }
+
+  function saveUsers(usersArray) {
+    localStorage.setItem('nexus_auth_users', JSON.stringify(usersArray));
+  }
+
+  async function handleAuthSubmit() {
+    if (loading) return;
+
+    const isEmailValid = validateEmailField();
+    const isPwdValid = validatePasswordField();
+
+    if (!isEmailValid || !isPwdValid) {
+      if (!isEmailValid && emailInput.value.trim() === '') setStatusMessage('Please enter your email address', 'error');
+      else if (!isPwdValid && passwordInput.value === '') setStatusMessage('Please enter your password', 'error');
+      else if (!isPwdValid) setStatusMessage('Password must be at least 8 characters', 'error');
+      else if (!isEmailValid) setStatusMessage('Please provide a valid email address', 'error');
+      return;
+    }
+
+    loading = true;
+    actionBtn.disabled = true;
+    btnTextSpan.style.opacity = '0.8';
+    btnSpinner.style.display = 'inline-block';
+    const originalBtnText = btnTextSpan.innerText;
+    btnTextSpan.innerText = ' Processing';
+    
+    await new Promise(resolve => setTimeout(resolve, 1500));
+
+    let users = getUsers();
+    const emailRaw = emailInput.value.trim();
+    const passwordRaw = passwordInput.value;
+    let operationMessage = '';
+    let operationType = 'success';
+    let shouldClearForm = false;
+
+    if (isLoginMode) {
+      const matchedUser = users.find(user => user.email === emailRaw && user.password === passwordRaw);
+      if (matchedUser) {
+        operationMessage = `✨ Welcome back, ${emailRaw.split('@')[0]}! Login successful.`;
+        operationType = 'success';
+      } else {
+        operationType = 'error';
+        const userExistsByEmail = users.some(user => user.email === emailRaw);
+        if (!userExistsByEmail) {
+          operationMessage = 'No account found with this email. Please sign up first.';
+          emailErrorDiv.innerText = 'Email not registered';
+        } else {
+          operationMessage = 'Incorrect password. Double-check and try again.';
+          passwordErrorDiv.innerText = 'Wrong password';
+        }
+      }
+    } 
+    else {
+      const alreadyExists = users.some(user => user.email === emailRaw);
+      if (alreadyExists) {
+        operationMessage = 'Account already exists. Please sign in instead.';
+        operationType = 'error';
+        emailErrorDiv.innerText = 'Email already registered';
+      } else {
+        const newUser = {
+          email: emailRaw,
+          password: passwordRaw,
+          createdAt: new Date().toISOString()
+        };
+        users.push(newUser);
+        saveUsers(users);
+        operationMessage = '🎉 Account created! You can now sign in.';
+        operationType = 'success';
+        shouldClearForm = true;
+        setTimeout(() => {
+          if (!isLoginMode && document.body.contains(toggleBtnSpan)) {
+            isLoginMode = true;
+            formTitle.innerText = 'Sign in';
+            btnTextSpan.innerText = 'Sign in';
+            toggleMessageSpan.innerText = "Don't have an account?";
+            toggleBtnSpan.innerText = 'Create account →';
+            clearAllErrorsAndStatus();
+            passwordInput.value = '';
+            validatePasswordField();
+            setStatusMessage('Account ready! Please log in.', 'success');
+          }
+        }, 1800);
+      }
+    }
+
+    loading = false;
+    actionBtn.disabled = false;
+    btnSpinner.style.display = 'none';
+    btnTextSpan.innerText = isLoginMode ? 'Sign in' : 'Create account';
+    btnTextSpan.style.opacity = '1';
+    
+    if (operationMessage) {
+      setStatusMessage(operationMessage, operationType);
+    }
+    
+    if (shouldClearForm && !isLoginMode && operationType === 'success') {
+      passwordInput.value = '';
+      validatePasswordField();
+    }
+    
+    if (isLoginMode && operationType === 'error' && operationMessage.includes('password')) {
+    }
+    
+  }
+
+  actionBtn.addEventListener('click', handleAuthSubmit);
+
+  function onKeyPressHandler(e) {
+    if (e.key === 'Enter' && !loading) {
+      e.preventDefault();
+      handleAuthSubmit();
+    }
+  }
+  emailInput.addEventListener('keypress', onKeyPressHandler);
+  passwordInput.addEventListener('keypress', onKeyPressHandler);
+
+  seedDemoUser();
+
+  emailErrorDiv.innerText = '';
+  passwordErrorDiv.innerText = '';
+
+  console.log('Ready — Professional Login/Signup with localStorage');
+</script>
+</body>
+</html>
